@@ -3,12 +3,19 @@
 import { ArrowLeft, ArrowRight, Maximize, Play, Presentation, X } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react"
+import { defaultDeckRoutes, type DeckRoutes } from "../lib/deck-routes"
 import { getLocation, getServerLocation, getSlidePosition, ignoreShortcut, openChannel, parseLocation, subscribeToLocation, updateSlide } from "../lib/presentation"
 import type { RenderedSlide } from "../lib/prepare-deck"
 import { Brand, EmptyDeck } from "./brand"
 import { SlideFrame } from "./slide-frame"
 
-export function Deck({ id, title, slides, audience = false }: { id: string; title: string; slides: RenderedSlide[]; audience?: boolean }) {
+export function Deck({ id, title, slides, audience = false, routes = defaultDeckRoutes }: {
+  id: string
+  title: string
+  slides: RenderedSlide[]
+  audience?: boolean
+  routes?: DeckRoutes
+}) {
   const location = useSyncExternalStore(subscribeToLocation, getLocation, getServerLocation)
   const { slide, session } = parseLocation(location ?? "")
   const ready = location !== null
@@ -56,7 +63,7 @@ export function Deck({ id, title, slides, audience = false }: { id: string; titl
   function exit() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     if (audience) {
-      window.location.replace("/#" + current.id)
+      window.location.replace(routes.reader + "#" + current.id)
       return
     }
     setLocalStage(false)
@@ -126,7 +133,7 @@ export function Deck({ id, title, slides, audience = false }: { id: string; titl
       <header className="topbar">
         <Brand />
         <nav className="actions" aria-label="Deck actions">
-          <Link className="control" prefetch={false} href={"/presenter" + (current ? "#" + current.id : "")}>
+          <Link className="control" prefetch={false} href={routes.presenter + (current ? "#" + current.id : "")}>
             <Presentation size={17} aria-hidden />Presenter
           </Link>
           <button ref={presentButton} className="control primary" disabled={!current} onClick={() => setLocalStage(true)}>
@@ -150,7 +157,7 @@ export function Deck({ id, title, slides, audience = false }: { id: string; titl
             </nav>
           </aside>
           <main className="slide-list">
-            <h1>{title}</h1>
+            <h1 className="deck-title">{title}</h1>
             {slides.map((item) => (
               <section className="reader-slide" key={item.id} id={item.id} aria-label={item.title}>
                 <SlideFrame slide={item} />

@@ -1,33 +1,75 @@
-import { ArrowRight, ArrowUpRight, Code2, PanelsTopLeft, Presentation, Terminal } from "lucide-react"
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
+import { ArrowRight, ArrowUpRight, Code2, Link2, Presentation, Terminal } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
+import { demoDeck } from "../content/demo/deck"
+import { prepareDeck } from "../lib/prepare-deck"
 import { Brand } from "./brand"
+import { SlideFrame } from "./slide-frame"
+import { SourceLab } from "./source-lab"
+import "./landing.css"
 
 const repo = "https://github.com/Rad-Soft/slideyard"
+const examples = [
+  { id: "outline", label: "Markdown", file: "outline.md" },
+  { id: "rehearsal", label: "MDX", file: "rehearsal.mdx" },
+  { id: "checklist", label: "React", file: "checklist.tsx" },
+]
 
-const features = [
+const workflow = [
   {
-    title: "Write in the format you like",
-    body: "Use Markdown for a quick draft, MDX for rich content, and React when a slide needs to do something.",
+    title: "Write the deck",
+    body: "Put Markdown, MDX, or React files in the content folder. Set slide order, layouts, and speaker notes in one file.",
     Icon: Code2,
   },
   {
-    title: "Give the deck your own look",
-    body: "Start with three layouts and light and dark themes. Edit the CSS or build a slide from scratch.",
-    Icon: PanelsTopLeft,
+    title: "Run the talk",
+    body: "Present fullscreen or open a separate audience window. Follow your notes, next-slide preview, and timer on your own screen.",
+    Icon: Presentation,
   },
   {
-    title: "Share it or take it live",
-    body: "Send a link to the scrollable deck, or open a synced audience window while you follow your notes and timer.",
-    Icon: Presentation,
+    title: "Share the slides",
+    body: "Give people a link they can scroll through at their own pace. Link directly to a slide and keep interactive components usable.",
+    Icon: Link2,
   },
 ]
 
-export function Landing() {
+function ProductScreenshot({ view, alt, eager = false }: { view: "reader" | "presenter"; alt: string; eager?: boolean }) {
+  return (
+    <picture className="product-screenshot">
+      <source media="(prefers-color-scheme: dark)" srcSet={"/product/" + view + "-dark.webp"} />
+      <Image
+        unoptimized
+        src={"/product/" + view + "-light.webp"}
+        width={1200}
+        height={780}
+        alt={alt}
+        loading={eager ? "eager" : "lazy"}
+      />
+    </picture>
+  )
+}
+
+export async function Landing() {
+  const slides = prepareDeck(demoDeck)
+  const sourceExamples = await Promise.all(examples.map(async (example) => {
+    const slide = slides.find((item) => item.id === example.id)
+    if (!slide) throw new Error("Missing demo slide: " + example.id)
+    return {
+      ...example,
+      source: (await readFile(join(process.cwd(), "content", "demo", example.file), "utf8")).trimEnd(),
+      slide: <SlideFrame slide={slide} />,
+    }
+  }))
+
   return (
     <div className="landing">
       <header className="landing-header landing-shell">
         <Brand />
         <nav className="landing-nav" aria-label="Main navigation">
+          <a href="#workflow">How it works</a>
+          <a href="#source">Code</a>
           <a href="#quickstart">Quick start</a>
           <a href={repo}>GitHub <ArrowUpRight size={15} aria-hidden /></a>
         </nav>
@@ -36,40 +78,63 @@ export function Landing() {
       <main>
         <section className="landing-hero landing-shell" aria-labelledby="hero-heading">
           <div className="landing-intro">
-            <h1 id="hero-heading">Slides you can<br className="hero-break" /> make your own.</h1>
-            <p>Slideyard is an open-source framework for interactive web presentations. Mix Markdown, MDX, and React in the same deck.</p>
+            <h1 id="hero-heading">Slides you can make your own.</h1>
+            <p>Build interactive web presentations with Markdown, MDX, and React. Present them live, then share the same deck as a link.</p>
             <div className="landing-actions">
               <a className="landing-button landing-button-primary" href={repo + "/generate"}>
                 Use the template <ArrowRight size={18} aria-hidden />
               </a>
-              <Link className="landing-button landing-button-secondary" href="/deck">Open the deck</Link>
+              <Link className="landing-button landing-button-secondary" href="/demo">Try the live demo</Link>
             </div>
           </div>
 
-          <div className="slide-art" aria-hidden="true">
-            <div className="art-sheet art-sheet-back"><div className="art-grid" /></div>
-            <div className="art-sheet art-sheet-middle"><div className="art-bands" /></div>
-            <div className="art-sheet art-sheet-front">
-              <div className="art-print"><i /><i /><i /><i /></div>
-              <div className="art-rule" />
+          <figure className="landing-hero-product">
+            <div className="hero-screenshot">
+              <ProductScreenshot view="reader" alt="Slideyard deck with a slide outline beside the Markdown and MDX slides." eager />
             </div>
+          </figure>
+        </section>
+
+        <section id="workflow" className="landing-section landing-shell" aria-labelledby="workflow-heading">
+          <div className="landing-section-heading">
+            <h2 id="workflow-heading">From first draft to audience link</h2>
+            <p>Author once. Read, present, and share from the same project.</p>
           </div>
+          <ol className="landing-workflow">
+            {workflow.map(({ title, body, Icon }) => (
+              <li key={title}>
+                <Icon size={23} strokeWidth={1.65} aria-hidden />
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <section className="landing-features landing-shell" aria-label="Features">
-          {features.map(({ title, body, Icon }) => (
-            <article className="landing-feature" key={title}>
-              <Icon size={24} strokeWidth={1.65} aria-hidden />
-              <h2>{title}</h2>
-              <p>{body}</p>
-            </article>
-          ))}
+        <section id="source" className="landing-section landing-shell" aria-labelledby="source-heading">
+          <div className="landing-section-heading">
+            <h2 id="source-heading">The source and the slide</h2>
+            <p>Switch tabs to see the files behind the demo deck. Try checking off an item in the React slide.</p>
+          </div>
+          <SourceLab examples={sourceExamples} />
         </section>
 
-        <section id="quickstart" className="landing-quickstart landing-shell" aria-labelledby="quickstart-heading">
-          <div>
-            <h2 id="quickstart-heading">Start with a clean deck.</h2>
-            <p>Create a repo from the template, clone it, then run these commands. Add your slides in <code>content/deck.ts</code>.</p>
+        <section className="landing-section landing-shell landing-presenting" aria-labelledby="presenting-heading">
+          <div className="landing-section-heading">
+            <h2 id="presenting-heading">Keep your notes off the shared screen</h2>
+            <p>Open Presenter, then choose Open audience. Share just the audience window and keep your notes, timer, and next slide in front of you.</p>
+            <p className="landing-note">The windows sync in the same browser profile. Protect the presenter route before publishing confidential notes.</p>
+            <Link className="landing-text-link" href="/demo/presenter#rehearsal">Try presenter view <ArrowUpRight size={17} aria-hidden /></Link>
+          </div>
+          <figure className="landing-product-shot">
+            <ProductScreenshot view="presenter" alt="Presenter view showing the current and next slides, speaker notes, timer, and Open audience button." />
+          </figure>
+        </section>
+
+        <section id="quickstart" className="landing-section landing-shell landing-quickstart" aria-labelledby="quickstart-heading">
+          <div className="landing-section-heading">
+            <h2 id="quickstart-heading">Make your first deck</h2>
+            <p>Create a repo from the GitHub template, clone it, and run these commands. Add your slides to <code>content/deck.ts</code>. You can edit the theme in <code>app/globals.css</code>.</p>
             <a className="landing-text-link" href={repo + "#start-a-deck"}>Read the authoring guide <ArrowRight size={17} aria-hidden /></a>
           </div>
           <div className="landing-terminal">
@@ -82,6 +147,7 @@ export function Landing() {
       <footer className="landing-footer landing-shell">
         <Brand />
         <nav aria-label="Footer">
+          <a href={repo + "/blob/main/docs/dependency-upgrades.md"}>Dependency updates</a>
           <a href={repo + "/blob/main/docs/brand-guidelines.md"}>Brand assets</a>
           <a href={repo + "/blob/main/LICENSE"}>MIT license</a>
         </nav>
