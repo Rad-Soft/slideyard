@@ -98,7 +98,7 @@ export async function Landing() {
           <div className="landing-intro">
             <h1 id="hero-heading">Slides you can make your own.</h1>
             <p>Build interactive web presentations from source files. Present them live, then share the same deck as a link.</p>
-            <ul className="landing-technologies" aria-label="Slide formats">
+            <ul className="landing-technologies" role="list" aria-label="Slide formats">
               {slideFormats.map(({ name, label }) => (
                 <li key={name}><TechnologyLogo name={name} />{label}</li>
               ))}

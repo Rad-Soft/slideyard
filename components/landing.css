@@ -331,6 +331,13 @@
   padding: 0.8rem 1rem;
   border-bottom: 1px solid color-mix(in srgb, var(--stage-ink) 24%, transparent);
 }
+.landing-terminal .technology-logo {
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0.22rem;
+  border-radius: 0.3rem;
+  background: var(--stage-ink);
+}
 .landing-terminal code { color: var(--art-blue); }
 .landing-terminal pre { margin: 0; padding: 1rem 1rem 1.3rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 
