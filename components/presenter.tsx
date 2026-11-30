@@ -101,7 +101,7 @@ export function Presenter({ id, title, slides, notes }: {
       <header className="topbar">
         <Brand />
         <nav className="actions" aria-label="Presenter actions">
-          <Link className="control" href={current ? "/#" + current.id : "/"}>
+          <Link className="control" href={current ? "/#" + current.id : "/deck"}>
             <ArrowLeft size={17} aria-hidden />Back to deck
           </Link>
           <button className="control primary" disabled={!current} onClick={openAudience}>
