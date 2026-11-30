@@ -9,7 +9,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open http://localhost:3000 and edit `content/deck.ts`. The starter opens with an empty deck.
+Open http://localhost:3000/deck and edit `content/deck.ts`. The starter opens with an empty deck. Once you add slides, the root URL opens your presentation directly.
 
 1. Put `.md`, `.mdx`, or `.tsx` files in `content/` and import them into `content/deck.ts`. Use files you trust because MDX can execute React and JavaScript. A React slide should export a component. Add `"use client"` to the component file when it uses browser APIs, state, or event handlers.
 2. Add each import to the `slides` array with an `id`, `title`, and `content` component. The array controls the order. IDs must be unique lowercase slugs such as `opening` and become links such as `/#opening`.
@@ -32,6 +32,10 @@ bun run start
 ```
 
 Deploy the Next.js production build to a Next.js host. Use HTTPS so the presenter can create an audience session. Localhost also works.
+
+## Brand
+
+See the [brand guidelines](docs/brand-guidelines.md) for the logo, type, and palette.
 
 ## License
 
