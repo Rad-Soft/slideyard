@@ -248,14 +248,17 @@ body:has(.audience) { overflow: hidden; }
   min-height: 5rem;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding-block: 0.4rem;
   border-bottom: 1px solid var(--line);
 }
-.landing .brand picture { width: 8.25rem; }
+.landing .brand picture { width: min(8.25rem, calc(100vw - 2rem)); }
 .landing-nav, .landing-footer nav {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 3vw, 2rem);
+  flex-wrap: wrap;
+  gap: 0.35rem clamp(1rem, 3vw, 2rem);
 }
 .landing-nav a, .landing-footer nav a {
   display: inline-flex;
@@ -409,7 +412,7 @@ body:has(.audience) { overflow: hidden; }
   border-bottom: 1px solid color-mix(in srgb, var(--stage-ink) 24%, transparent);
 }
 .landing-terminal > div svg { color: var(--art-leaf); }
-.landing-terminal pre { margin: 0; padding: 1.15rem 1rem 1.45rem; overflow-x: auto; line-height: 1.7; }
+.landing-terminal pre { margin: 0; padding: 1.15rem 1rem 1.45rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .landing-terminal code { color: var(--art-leaf); }
 .landing-footer {
   display: flex;
