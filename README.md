@@ -2,6 +2,13 @@
 
 Slideyard is an open-source Next.js starter for presentations you can read, share, or present live. Build a deck with Markdown, MDX, and React in the same project.
 
+[See the homepage](https://slideyard.radsoft.tech/) · [Open the demo deck](https://slideyard.radsoft.tech/demo) · [Try presenter view](https://slideyard.radsoft.tech/demo/presenter)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/product/presenter-dark.webp">
+  <img src="public/product/presenter-light.webp" alt="Slideyard presenter view with current and next slide previews, a timer, and speaker notes." width="900">
+</picture>
+
 ## Start a deck
 
 ```sh
@@ -32,6 +39,10 @@ bun run start
 ```
 
 Deploy the Next.js production build to a Next.js host. Use HTTPS so the presenter can create an audience session. Localhost also works.
+
+## Dependency upgrades
+
+Run `bun run deps:check` to see available releases and audit dependencies. Use `bun run deps:validate` before opening an upgrade PR. The [upgrade guide](docs/dependency-upgrades.md) covers which packages to update together and what to test.
 
 ## Brand
 

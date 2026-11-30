@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, ExternalLink, Pause, Play, RotateCcw } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react"
+import { defaultDeckRoutes, type DeckRoutes } from "../lib/deck-routes"
 import { getLocation, getServerLocation, getSlidePosition, getPresenterSession, ignoreShortcut, openChannel, parseLocation, savePresenterSession, subscribeToLocation, updateSlide } from "../lib/presentation"
 import type { RenderedSlide } from "../lib/prepare-deck"
 import { Brand, EmptyDeck } from "./brand"
@@ -13,11 +14,12 @@ function formatTime(milliseconds: number) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
 }
 
-export function Presenter({ id, title, slides, notes }: {
+export function Presenter({ id, title, slides, notes, routes = defaultDeckRoutes }: {
   id: string
   title: string
   slides: RenderedSlide[]
   notes: string[]
+  routes?: DeckRoutes
 }) {
   const location = useSyncExternalStore(subscribeToLocation, getLocation, getServerLocation)
   const index = Math.max(0, slides.findIndex((slide) => slide.id === parseLocation(location ?? "").slide))
@@ -77,7 +79,7 @@ export function Presenter({ id, title, slides, notes }: {
     const newSession = session || crypto.randomUUID()
     savePresenterSession(id, newSession)
     setSession(newSession)
-    const href = "/audience?session=" + newSession + "#" + current.id
+    const href = routes.audience + "?session=" + newSession + "#" + current.id
     window.open(href, "_blank", "noopener")
   }
 
@@ -101,7 +103,7 @@ export function Presenter({ id, title, slides, notes }: {
       <header className="topbar">
         <Brand />
         <nav className="actions" aria-label="Presenter actions">
-          <Link className="control" href={current ? "/#" + current.id : "/deck"}>
+          <Link className="control" href={current ? routes.reader + "#" + current.id : "/deck"}>
             <ArrowLeft size={17} aria-hidden />Back to deck
           </Link>
           <button className="control primary" disabled={!current} onClick={openAudience}>

@@ -2,13 +2,20 @@
 
 import { ArrowLeft, ArrowRight, Maximize, Play, Presentation, X } from "lucide-react"
 import Link from "next/link"
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
+import { defaultDeckRoutes, type DeckRoutes } from "../lib/deck-routes"
 import { getLocation, getServerLocation, getSlidePosition, ignoreShortcut, openChannel, parseLocation, subscribeToLocation, updateSlide } from "../lib/presentation"
 import type { RenderedSlide } from "../lib/prepare-deck"
 import { Brand, EmptyDeck } from "./brand"
 import { SlideFrame } from "./slide-frame"
 
-export function Deck({ id, title, slides, audience = false }: { id: string; title: string; slides: RenderedSlide[]; audience?: boolean }) {
+export function Deck({ id, title, slides, audience = false, routes = defaultDeckRoutes }: {
+  id: string
+  title: string
+  slides: RenderedSlide[]
+  audience?: boolean
+  routes?: DeckRoutes
+}) {
   const location = useSyncExternalStore(subscribeToLocation, getLocation, getServerLocation)
   const { slide, session } = parseLocation(location ?? "")
   const ready = location !== null
@@ -16,6 +23,8 @@ export function Deck({ id, title, slides, audience = false }: { id: string; titl
   const stage = localStage || audience
   const index = Math.max(0, slides.findIndex((item) => item.id === slide))
   const current = slides[index]
+  const reader = useRef<HTMLDivElement>(null)
+  const header = useRef<HTMLElement>(null)
   const frame = useRef<HTMLElement>(null)
   const presentButton = useRef<HTMLButtonElement>(null)
   const channel = useRef<BroadcastChannel | null>(null)
@@ -43,6 +52,19 @@ export function Deck({ id, title, slides, audience = false }: { id: string; titl
     if (stage && ready) frame.current?.focus()
   }, [stage, ready])
 
+  useLayoutEffect(() => {
+    const container = reader.current
+    const bar = header.current
+    if (stage || !container || !bar) return
+
+    const updateOffset = () => container.style.setProperty("--deck-header-offset", bar.offsetHeight + "px")
+
+    updateOffset()
+    const observer = new ResizeObserver(updateOffset)
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [stage])
+
   function go(next: number) {
     const target = slides[next]
     if (!target) return
@@ -56,7 +78,7 @@ export function Deck({ id, title, slides, audience = false }: { id: string; titl
   function exit() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     if (audience) {
-      window.location.replace("/#" + current.id)
+      window.location.replace(routes.reader + "#" + current.id)
       return
     }
     setLocalStage(false)
@@ -122,11 +144,11 @@ export function Deck({ id, title, slides, audience = false }: { id: string; titl
   }
 
   return (
-    <>
-      <header className="topbar">
+    <div className="deck-reader" ref={reader}>
+      <header className="topbar" ref={header}>
         <Brand />
         <nav className="actions" aria-label="Deck actions">
-          <Link className="control" prefetch={false} href={"/presenter" + (current ? "#" + current.id : "")}>
+          <Link className="control" prefetch={false} href={routes.presenter + (current ? "#" + current.id : "")}>
             <Presentation size={17} aria-hidden />Presenter
           </Link>
           <button ref={presentButton} className="control primary" disabled={!current} onClick={() => setLocalStage(true)}>
@@ -150,7 +172,7 @@ export function Deck({ id, title, slides, audience = false }: { id: string; titl
             </nav>
           </aside>
           <main className="slide-list">
-            <h1>{title}</h1>
+            <h1 className="deck-title">{title}</h1>
             {slides.map((item) => (
               <section className="reader-slide" key={item.id} id={item.id} aria-label={item.title}>
                 <SlideFrame slide={item} />
@@ -159,6 +181,6 @@ export function Deck({ id, title, slides, audience = false }: { id: string; titl
           </main>
         </div>
       )}
-    </>
+    </div>
   )
 }

@@ -32,6 +32,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deps:check": "bun outdated && bun audit",
+    "deps:validate": "bun scripts/check-dependencies.ts && bun install --frozen-lockfile && bun run lint && bun run typecheck && bun run build"
   }
 }
