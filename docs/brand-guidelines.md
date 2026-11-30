@@ -17,14 +17,14 @@ Keep the artwork in proportion. Give the wordmark at least one letter height of 
 
 | Color | Hex | Use |
 | --- | --- | --- |
-| Ink | `#19261D` | Headings, artwork, and text on Leaf |
-| Leaf | `#C5EB87` | Primary landing-page action and artwork |
-| Peach | `#FFB783` | Artwork and primary action hover |
-| Lilac | `#B9B3F2` | Artwork |
-| Paper | `#F3F3EA` | Light page background |
-| Night | `#151D17` | Dark page background |
+| Ink | `#171E38` | Headings, artwork, and text on Periwinkle |
+| Periwinkle | `#ADBDFF` | Primary landing-page action and artwork |
+| Coral | `#FF9F91` | Artwork and primary action hover |
+| Mint | `#98E3D5` | Artwork |
+| Paper | `#F1F3FA` | Light page background |
+| Night | `#14192B` | Dark page background |
 
-Use Ink for text on Leaf, Peach, and Lilac. Use the themed foreground, background, accent, and border variables in [globals.css](../app/globals.css) for application UI.
+Use Ink for text on Periwinkle, Coral, and Mint. Use the themed foreground, background, accent, and border variables in [globals.css](../app/globals.css) for application UI.
 
 ## Typography
 
