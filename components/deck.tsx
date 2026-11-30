@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Maximize, Play, Presentation, X } from "lucide-react"
 import Link from "next/link"
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import { defaultDeckRoutes, type DeckRoutes } from "../lib/deck-routes"
 import { getLocation, getServerLocation, getSlidePosition, ignoreShortcut, openChannel, parseLocation, subscribeToLocation, updateSlide } from "../lib/presentation"
 import type { RenderedSlide } from "../lib/prepare-deck"
@@ -23,6 +23,8 @@ export function Deck({ id, title, slides, audience = false, routes = defaultDeck
   const stage = localStage || audience
   const index = Math.max(0, slides.findIndex((item) => item.id === slide))
   const current = slides[index]
+  const reader = useRef<HTMLDivElement>(null)
+  const header = useRef<HTMLElement>(null)
   const frame = useRef<HTMLElement>(null)
   const presentButton = useRef<HTMLButtonElement>(null)
   const channel = useRef<BroadcastChannel | null>(null)
@@ -49,6 +51,19 @@ export function Deck({ id, title, slides, audience = false, routes = defaultDeck
   useEffect(() => {
     if (stage && ready) frame.current?.focus()
   }, [stage, ready])
+
+  useLayoutEffect(() => {
+    const container = reader.current
+    const bar = header.current
+    if (stage || !container || !bar) return
+
+    const updateOffset = () => container.style.setProperty("--deck-header-offset", bar.offsetHeight + "px")
+
+    updateOffset()
+    const observer = new ResizeObserver(updateOffset)
+    observer.observe(bar)
+    return () => observer.disconnect()
+  }, [stage])
 
   function go(next: number) {
     const target = slides[next]
@@ -129,8 +144,8 @@ export function Deck({ id, title, slides, audience = false, routes = defaultDeck
   }
 
   return (
-    <>
-      <header className="topbar">
+    <div className="deck-reader" ref={reader}>
+      <header className="topbar" ref={header}>
         <Brand />
         <nav className="actions" aria-label="Deck actions">
           <Link className="control" prefetch={false} href={routes.presenter + (current ? "#" + current.id : "")}>
@@ -166,6 +181,6 @@ export function Deck({ id, title, slides, audience = false, routes = defaultDeck
           </main>
         </div>
       )}
-    </>
+    </div>
   )
 }

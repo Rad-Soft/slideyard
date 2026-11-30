@@ -228,6 +228,16 @@
   border-color: color-mix(in srgb, var(--stage-ink) 24%, transparent);
 }
 
+.source-lab-copy {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.source-lab-copy [role="status"] { font-size: 0.82rem; }
+.source-lab-copy [role="status"]:empty { width: 0; }
+
 .source-lab-toolbar a,
 .source-lab-toolbar button {
   display: inline-flex;

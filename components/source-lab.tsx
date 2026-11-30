@@ -15,12 +15,12 @@ export type SourceExample = {
 export function SourceLab({ examples }: { examples: SourceExample[] }) {
   const labId = useId()
   const [active, setActive] = useState(0)
-  const [copyStatus, setCopyStatus] = useState("")
+  const [copyStatus, setCopyStatus] = useState<{ id: string; message: string } | null>(null)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
 
   function choose(index: number) {
     setActive(index)
-    setCopyStatus("")
+    setCopyStatus(null)
   }
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -37,12 +37,12 @@ export function SourceLab({ examples }: { examples: SourceExample[] }) {
     tabs.current[next]?.focus()
   }
 
-  async function copy(source: string) {
+  async function copy(example: SourceExample) {
     try {
-      await navigator.clipboard.writeText(source)
-      setCopyStatus("Code copied.")
+      await navigator.clipboard.writeText(example.source)
+      setCopyStatus({ id: example.id, message: "Code copied." })
     } catch {
-      setCopyStatus("Select the source text to copy it.")
+      setCopyStatus({ id: example.id, message: "Select the source text to copy it." })
     }
   }
 
@@ -79,7 +79,10 @@ export function SourceLab({ examples }: { examples: SourceExample[] }) {
           <div className="source-lab-code">
             <div className="source-lab-toolbar">
               <code>{example.file}</code>
-              <button type="button" onClick={() => void copy(example.source)}><Clipboard size={15} aria-hidden />Copy</button>
+              <div className="source-lab-copy">
+                <span role="status">{copyStatus?.id === example.id ? copyStatus.message : ""}</span>
+                <button type="button" onClick={() => void copy(example)}><Clipboard size={15} aria-hidden />Copy</button>
+              </div>
             </div>
             <pre tabIndex={0} aria-label={example.label + " source code"}><code>{example.source}</code></pre>
           </div>
@@ -92,7 +95,6 @@ export function SourceLab({ examples }: { examples: SourceExample[] }) {
           </div>
         </div>
       ))}
-      <p className="visually-hidden" role="status">{copyStatus}</p>
     </div>
   )
 }
