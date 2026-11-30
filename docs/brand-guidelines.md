@@ -35,3 +35,7 @@ Use Ink for text on Periwinkle, Coral, and Mint. Use the themed foreground, back
 | IBM Plex Mono | Code and terminal commands |
 
 All three fonts are self-hosted from Fontsource packages. The landing illustration uses the same three accent colors as the palette, with simple shapes that stay legible in both themes.
+
+## Technology logos
+
+The homepage uses the Markdown, MDX, React, and GitHub marks from [Simple Icons](https://github.com/simple-icons/simple-icons/tree/2890d4bd37a8a7262442a0d558325cd040217522/icons) and the Bun icon from the [Bun press kit](https://bun.sh/press-kit). These marks identify the tools used with Slideyard. They belong to their respective owners.

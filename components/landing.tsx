@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
-import { ArrowRight, ArrowUpRight, Code2, Link2, Presentation, Terminal } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Code2, Link2, Presentation } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { demoDeck } from "../content/demo/deck"
@@ -11,6 +11,24 @@ import { SourceLab } from "./source-lab"
 import "./landing.css"
 
 const repo = "https://github.com/Rad-Soft/slideyard"
+const slideFormats = [
+  { name: "markdown", label: "Markdown" },
+  { name: "mdx", label: "MDX" },
+  { name: "react", label: "React" },
+] as const
+type Technology = typeof slideFormats[number]["name"] | "bun" | "github"
+
+function TechnologyLogo({ name, size = 22 }: { name: Technology; size?: number }) {
+  return (
+    <Image
+      className={name === "bun" ? "technology-logo" : "technology-logo technology-logo-mono"}
+      src={"/technology/" + name + ".svg"}
+      width={size}
+      height={size}
+      alt=""
+    />
+  )
+}
 const examples = [
   { id: "outline", label: "Markdown", file: "outline.md" },
   { id: "rehearsal", label: "MDX", file: "rehearsal.mdx" },
@@ -66,12 +84,12 @@ export async function Landing() {
   return (
     <div className="landing">
       <header className="landing-header landing-shell">
-        <Brand />
+        <Brand showMark />
         <nav className="landing-nav" aria-label="Main navigation">
           <a href="#workflow">How it works</a>
           <a href="#source">Code</a>
           <a href="#quickstart">Quick start</a>
-          <a href={repo}>GitHub <ArrowUpRight size={15} aria-hidden /></a>
+          <a href={repo}><TechnologyLogo name="github" size={17} />GitHub</a>
         </nav>
       </header>
 
@@ -79,7 +97,12 @@ export async function Landing() {
         <section className="landing-hero landing-shell" aria-labelledby="hero-heading">
           <div className="landing-intro">
             <h1 id="hero-heading">Slides you can make your own.</h1>
-            <p>Build interactive web presentations with Markdown, MDX, and React. Present them live, then share the same deck as a link.</p>
+            <p>Build interactive web presentations from source files. Present them live, then share the same deck as a link.</p>
+            <ul className="landing-technologies" role="list" aria-label="Slide formats">
+              {slideFormats.map(({ name, label }) => (
+                <li key={name}><TechnologyLogo name={name} />{label}</li>
+              ))}
+            </ul>
             <div className="landing-actions">
               <a className="landing-button landing-button-primary" href={repo + "/generate"}>
                 Use the template <ArrowRight size={18} aria-hidden />
@@ -138,7 +161,7 @@ export async function Landing() {
             <a className="landing-text-link" href={repo + "#start-a-deck"}>Read the authoring guide <ArrowRight size={17} aria-hidden /></a>
           </div>
           <div className="landing-terminal">
-            <div><Terminal size={18} aria-hidden />Terminal</div>
+            <div><TechnologyLogo name="bun" />Bun</div>
             <pre><code>bun install --frozen-lockfile{"\n"}bun run dev</code></pre>
           </div>
         </section>
