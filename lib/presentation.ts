@@ -12,6 +12,10 @@ export function subscribeToLocation(callback: () => void) {
   }
 }
 
+export function getServerLocation() {
+  return null
+}
+
 export function getLocation() {
   return window.location.search + window.location.hash
 }
@@ -28,7 +32,7 @@ export function parseLocation(location: string) {
   const [query, slide = ""] = location.split("#", 2)
   const params = new URLSearchParams(query)
   const session = params.get("session") ?? ""
-  return { slide, audience: params.has("present"), session: sessionId.test(session) ? session : "" }
+  return { slide, session: sessionId.test(session) ? session : "" }
 }
 
 export function openChannel(deck: string, session: string) {
@@ -36,8 +40,37 @@ export function openChannel(deck: string, session: string) {
   return new BroadcastChannel("slideyard:" + deck + ":" + session)
 }
 
+export function getPresenterSession(deck: string) {
+  if (typeof window === "undefined") return ""
+  try {
+    const stored = window.sessionStorage.getItem("slideyard:" + deck) ?? ""
+    return sessionId.test(stored) ? stored : ""
+  } catch {
+    return ""
+  }
+}
+
+export function savePresenterSession(deck: string, session: string) {
+  try {
+    window.sessionStorage.setItem("slideyard:" + deck, session)
+  } catch {
+    // The active connection still works when storage is blocked.
+  }
+}
+
 export function ignoreShortcut(event: KeyboardEvent) {
   return event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
     (event.target instanceof Element &&
-      !!event.target.closest("a, button, input, select, textarea, summary, [contenteditable], [data-slideyard-keys]"))
+      (!!event.target.closest("input, select, textarea, [contenteditable], [data-slideyard-keys]") ||
+        (event.key === " " && !!event.target.closest("a, button, summary, [role=button]"))))
+}
+
+const forwardKeys = ["ArrowRight", "ArrowDown", "PageDown", " "]
+const backwardKeys = ["ArrowLeft", "ArrowUp", "PageUp"]
+
+export function getSlidePosition(key: string, index: number, count: number) {
+  if (forwardKeys.includes(key)) return index + 1
+  if (backwardKeys.includes(key)) return index - 1
+  if (key === "Home") return 0
+  if (key === "End") return count - 1
 }

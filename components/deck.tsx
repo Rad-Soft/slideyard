@@ -3,18 +3,15 @@
 import { ArrowLeft, ArrowRight, Maximize, Play, Presentation, X } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react"
-import { getLocation, ignoreShortcut, openChannel, parseLocation, subscribeToLocation, updateSlide } from "../lib/presentation"
+import { getLocation, getServerLocation, getSlidePosition, ignoreShortcut, openChannel, parseLocation, subscribeToLocation, updateSlide } from "../lib/presentation"
 import type { RenderedSlide } from "../lib/prepare-deck"
 import { Brand, EmptyDeck } from "./brand"
 import { SlideFrame } from "./slide-frame"
 
-function serverLocation() {
-  return ""
-}
-
-export function Deck({ id, title, slides }: { id: string; title: string; slides: RenderedSlide[] }) {
-  const location = useSyncExternalStore(subscribeToLocation, getLocation, serverLocation)
-  const { slide, audience, session } = parseLocation(location)
+export function Deck({ id, title, slides, audience = false }: { id: string; title: string; slides: RenderedSlide[]; audience?: boolean }) {
+  const location = useSyncExternalStore(subscribeToLocation, getLocation, getServerLocation)
+  const { slide, session } = parseLocation(location ?? "")
+  const ready = location !== null
   const [localStage, setLocalStage] = useState(false)
   const stage = localStage || audience
   const index = Math.max(0, slides.findIndex((item) => item.id === slide))
@@ -43,14 +40,17 @@ export function Deck({ id, title, slides }: { id: string; title: string; slides:
   }, [audience, id, session])
 
   useEffect(() => {
-    if (stage) frame.current?.focus()
-  }, [stage])
+    if (stage && ready) frame.current?.focus()
+  }, [stage, ready])
 
   function go(next: number) {
     const target = slides[next]
     if (!target) return
+    if (channel.current) {
+      channel.current.postMessage({ type: "request", slide: target.id })
+      return
+    }
     updateSlide(target.id)
-    channel.current?.postMessage({ type: "shown", slide: target.id })
   }
 
   function exit() {
@@ -67,13 +67,12 @@ export function Deck({ id, title, slides }: { id: string; title: string; slides:
   }
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
-    if (!current || event.defaultPrevented) return
+    if (!current || ignoreShortcut(event)) return
     if (stage && event.key === "Escape" && !document.fullscreenElement) {
       event.preventDefault()
       exit()
       return
     }
-    if (ignoreShortcut(event)) return
     if (!stage && event.key.toLowerCase() === "p") {
       event.preventDefault()
       setLocalStage(true)
@@ -81,11 +80,7 @@ export function Deck({ id, title, slides }: { id: string; title: string; slides:
     }
     if (!stage) return
 
-    const move = {
-      ArrowRight: index + 1, ArrowDown: index + 1, PageDown: index + 1, " ": index + 1,
-      ArrowLeft: index - 1, ArrowUp: index - 1, PageUp: index - 1,
-      Home: 0, End: slides.length - 1,
-    }[event.key]
+    const move = getSlidePosition(event.key, index, slides.length)
     if (move !== undefined) {
       event.preventDefault()
       go(move)
@@ -98,10 +93,14 @@ export function Deck({ id, title, slides }: { id: string; title: string; slides:
     return () => window.removeEventListener("keydown", listener)
   }, [])
 
+  if (audience && !ready) return <main className="audience" aria-label="Audience view" aria-busy="true" />
+
+  if (audience && !current) return <main className="audience" aria-label="Audience view"><p>No slides to present.</p></main>
+
   if (stage && current) {
     return (
       <main className="audience" ref={frame} tabIndex={-1} aria-label="Audience view">
-        <div className="audience-frame"><SlideFrame key={current.id} slide={current} /></div>
+        <div key={current.id} className="audience-frame"><SlideFrame slide={current} /></div>
         <div className="audience-controls" aria-label="Presentation controls">
           <button className="icon-button" aria-label="Previous slide" disabled={index === 0} onClick={() => go(index - 1)}>
             <ArrowLeft size={18} aria-hidden />

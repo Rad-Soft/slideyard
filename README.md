@@ -18,9 +18,9 @@ Open http://localhost:3000 and edit `content/deck.ts`. The starter opens with an
 
 ## Present
 
-Click **Present** or press **P** to start from the selected slide. Use the arrow keys, Page Up, Page Down, Space, Home, or End. Press **Esc** to return to the deck. Interactive widgets that handle their own keys can set `data-slideyard-keys` on their wrapper.
+Click **Present** or press **P** to start from the selected slide. Use the arrow keys, Page Up, Page Down, Space, Home, or End. Press **Esc** to return to the deck. While fullscreen, the first press exits fullscreen. Interactive widgets that handle their own keys can set `data-slideyard-keys` on their wrapper.
 
-Open **Presenter** for speaker notes, current and next previews, and an elapsed timer. Click **Open audience** to launch a synced audience window. Both windows must use the same browser profile and origin. Each presenter tab opens its own session. Speaker notes render on the presenter route. Anyone with access to that route can read them, so use local hosting or protect the route for confidential notes.
+Open **Presenter** for speaker notes, current and next previews, and an elapsed timer. Click **Open audience** to launch a synced audience window. Both windows must use the same browser profile and origin. Each presenter tab opens its own session and reconnects to it after a reload. Speaker notes render on the presenter route. Anyone with access to that route can read them, so use local hosting or protect the route for confidential notes.
 
 ## Check and build
 

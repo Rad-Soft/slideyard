@@ -3,14 +3,10 @@
 import { ArrowLeft, ArrowRight, ExternalLink, Pause, Play, RotateCcw } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react"
-import { getLocation, ignoreShortcut, openChannel, parseLocation, subscribeToLocation, updateSlide } from "../lib/presentation"
+import { getLocation, getServerLocation, getSlidePosition, getPresenterSession, ignoreShortcut, openChannel, parseLocation, savePresenterSession, subscribeToLocation, updateSlide } from "../lib/presentation"
 import type { RenderedSlide } from "../lib/prepare-deck"
 import { Brand, EmptyDeck } from "./brand"
 import { SlideFrame } from "./slide-frame"
-
-function serverLocation() {
-  return ""
-}
 
 function formatTime(milliseconds: number) {
   const seconds = Math.floor(milliseconds / 1000)
@@ -23,20 +19,20 @@ export function Presenter({ id, title, slides, notes }: {
   slides: RenderedSlide[]
   notes: string[]
 }) {
-  const location = useSyncExternalStore(subscribeToLocation, getLocation, serverLocation)
-  const index = Math.max(0, slides.findIndex((slide) => slide.id === parseLocation(location).slide))
+  const location = useSyncExternalStore(subscribeToLocation, getLocation, getServerLocation)
+  const index = Math.max(0, slides.findIndex((slide) => slide.id === parseLocation(location ?? "").slide))
   const current = slides[index]
   const next = slides[index + 1]
   const [elapsed, setElapsed] = useState(0)
   const [started, setStarted] = useState<number | null>(null)
-  const [session, setSession] = useState("")
+  const [session, setSession] = useState(() => getPresenterSession(id))
   const channel = useRef<BroadcastChannel | null>(null)
 
   const onAudienceMessage = useEffectEvent((connection: BroadcastChannel, event: MessageEvent) => {
-    if (event.data?.type === "ready" && current) {
-      connection.postMessage({ type: "show", slide: current.id })
-    }
-    if (event.data?.type === "shown" && slides.some((slide) => slide.id === event.data.slide)) {
+    if (event.data?.type === "ready") {
+      const active = slides.find((slide) => slide.id === parseLocation(getLocation()).slide) ?? slides[0]
+      if (active) connection.postMessage({ type: "show", slide: active.id })
+    } else if (event.data?.type === "request" && slides.some((slide) => slide.id === event.data.slide)) {
       updateSlide(event.data.slide)
     }
   })
@@ -51,6 +47,10 @@ export function Presenter({ id, title, slides, notes }: {
       connection.close()
     }
   }, [id, session])
+
+  useEffect(() => {
+    if (current && location !== null) channel.current?.postMessage({ type: "show", slide: current.id })
+  }, [current, location, session])
 
   useEffect(() => {
     if (started === null) return
@@ -71,23 +71,19 @@ export function Presenter({ id, title, slides, notes }: {
     const target = slides[position]
     if (!target) return
     updateSlide(target.id)
-    channel.current?.postMessage({ type: "show", slide: target.id })
   }
 
   function openAudience() {
-    const newSession = crypto.randomUUID()
+    const newSession = session || crypto.randomUUID()
+    savePresenterSession(id, newSession)
     setSession(newSession)
-    const href = "/?present&session=" + newSession + "#" + current.id
+    const href = "/audience?session=" + newSession + "#" + current.id
     window.open(href, "_blank", "noopener")
   }
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
     if (!current || ignoreShortcut(event)) return
-    const move = {
-      ArrowRight: index + 1, ArrowDown: index + 1, PageDown: index + 1, " ": index + 1,
-      ArrowLeft: index - 1, ArrowUp: index - 1, PageUp: index - 1,
-      Home: 0, End: slides.length - 1,
-    }[event.key]
+    const move = getSlidePosition(event.key, index, slides.length)
     if (move !== undefined) {
       event.preventDefault()
       go(move)

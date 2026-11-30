@@ -1,8 +1,9 @@
 import { GalleryVerticalEnd } from "lucide-react"
-import Link from "next/link"
 
 export function Brand() {
-  return <Link className="brand" href="/"><GalleryVerticalEnd size={23} aria-hidden />Slideyard</Link>
+  // A document navigation clears the deck hash and scroll position.
+  // eslint-disable-next-line @next/next/no-html-link-for-pages
+  return <a className="brand" href="/"><GalleryVerticalEnd size={23} aria-hidden />Slideyard</a>
 }
 
 export function EmptyDeck() {
