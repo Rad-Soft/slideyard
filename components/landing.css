@@ -16,7 +16,15 @@
 
 .landing-header { border-bottom: 1px solid var(--line); }
 .landing-footer { border-top: 1px solid var(--line); }
-.landing .brand picture { width: min(8.25rem, calc(100vw - 2rem)); }
+.landing .brand { gap: 0.55rem; }
+.landing .brand picture { width: min(8.25rem, calc(100vw - 4.45rem)); }
+.landing .brand .brand-symbol { width: 1.9rem; flex: none; }
+.brand-symbol img { display: block; width: 100%; height: auto; }
+
+.technology-logo { display: block; flex: none; }
+@media (prefers-color-scheme: dark) {
+  .technology-logo-mono { filter: invert(1); }
+}
 
 .landing-nav,
 .landing-footer nav {
@@ -80,6 +88,25 @@
 }
 
 .landing-intro > p { margin-top: 1.5rem; }
+
+.landing-technologies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem clamp(0.9rem, 2.2vw, 1.6rem);
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-technologies li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink);
+  font-size: 0.93rem;
+  font-weight: 650;
+}
 
 .landing-actions {
   display: flex;
@@ -304,7 +331,6 @@
   padding: 0.8rem 1rem;
   border-bottom: 1px solid color-mix(in srgb, var(--stage-ink) 24%, transparent);
 }
-.landing-terminal > div svg,
 .landing-terminal code { color: var(--art-blue); }
 .landing-terminal pre { margin: 0; padding: 1rem 1rem 1.3rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 
