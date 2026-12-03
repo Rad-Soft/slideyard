@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Presenter } from "../../../components/presenter"
 import { demoDeck } from "../../../content/demo/deck"
 import { demoDeckRoutes } from "../../../lib/deck-routes"
-import { prepareDeck } from "../../../lib/prepare-deck"
+import { prepareDeck, prepareNotes } from "../../../lib/prepare-deck"
 
 export const metadata: Metadata = { title: "Demo presenter", robots: { index: false, follow: false } }
 
@@ -12,7 +12,7 @@ export default function DemoPresenterPage() {
       id={demoDeck.id}
       title={demoDeck.title}
       slides={prepareDeck(demoDeck)}
-      notes={demoDeck.slides.map((slide) => slide.notes ?? "")}
+      notes={prepareNotes(demoDeck)}
       routes={demoDeckRoutes}
     />
   )

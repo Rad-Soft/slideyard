@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Presenter } from "../../components/presenter"
 import { deck } from "../../content/deck"
-import { prepareDeck } from "../../lib/prepare-deck"
+import { prepareDeck, prepareNotes } from "../../lib/prepare-deck"
 
 export const metadata: Metadata = {
   title: "Presenter",
@@ -14,7 +14,7 @@ export default function PresenterPage() {
       id={deck.id}
       title={deck.title}
       slides={prepareDeck(deck)}
-      notes={deck.slides.map((slide) => slide.notes ?? "")}
+      notes={prepareNotes(deck)}
     />
   )
 }
