@@ -20,7 +20,7 @@ Open http://localhost:3000/deck and edit `content/deck.ts`. The starter opens wi
 
 1. Put `.md`, `.mdx`, or `.tsx` files in `content/` and import them into `content/deck.ts`. Use files you trust because MDX can execute React and JavaScript. A React slide should export a component. Add `"use client"` to the component file when it uses browser APIs, state, or event handlers.
 2. Add each import to the `slides` array with an `id`, `title`, and `content` component. The array controls the order. IDs must be unique lowercase slugs such as `opening` and become links such as `/#opening`.
-3. Slides use a 1280 by 720 canvas in the reader, stage, and presenter preview. Set `layout` to `standard` for a padded sheet, `title` for vertically centered content, or `canvas` for a custom full-slide design. Use `group` for outline sections and `source` for the slide footer. `SlideCover` provides a two-column title layout.
+3. Slides use a 1280 by 720 canvas in the desktop reader, stage, and presenter preview. On phones, the reader reflows slides for reading and interaction. Set `layout` to `standard` for a padded sheet, `title` for vertically centered content, or `canvas` for a custom full-slide design. Use `group` for outline sections and `source` for the slide footer. `SlideCover` provides a two-column title layout.
 4. Customize the CSS variables in `app/globals.css`. Change the layouts in `components/slide-frame.tsx`, and register shared MDX components in `mdx-components.tsx`.
 
 ## Add supporting views

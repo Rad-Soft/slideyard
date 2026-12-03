@@ -251,6 +251,7 @@ body:has(.audience) { overflow: hidden; }
   --workspace-serif: "Source Serif 4 Variable", Georgia, serif;
   --workspace-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
   --background: var(--workspace-desk);
+  --canvas: var(--workspace-paper);
   --surface: var(--workspace-paper);
   --accent: var(--workspace-action);
   --accent-ink: var(--workspace-on-action);

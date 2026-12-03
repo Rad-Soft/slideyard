@@ -23,6 +23,11 @@ export default function Walkthrough() {
     return () => window.clearTimeout(timer)
   }, [playing, position])
 
+  function togglePlayback() {
+    if (!playing && position === walkthroughSteps.length - 1) updateSlide(walkthroughSteps[0].id)
+    setPlaying(!playing)
+  }
+
   return (
     <div className="workspace-panel walkthrough" aria-label="Presentation workflow player">
       <div className="walkthrough-bar" aria-label="Walkthrough progress">
@@ -38,7 +43,7 @@ export default function Walkthrough() {
       </div>
       <div className="walkthrough-controls">
         <Button variant="outline" type="button" disabled={position === 0} onClick={() => updateSlide(walkthroughSteps[position - 1].id)} aria-label="Previous step"><ArrowLeft size={16} aria-hidden /></Button>
-        <Button type="button" onClick={() => setPlaying(!playing)}>{playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}{playing ? "Pause walkthrough" : "Play walkthrough"}</Button>
+        <Button type="button" onClick={togglePlayback}>{playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}{playing ? "Pause walkthrough" : "Play walkthrough"}</Button>
         <Button variant="outline" type="button" disabled={position === walkthroughSteps.length - 1} onClick={() => updateSlide(walkthroughSteps[position + 1].id)} aria-label="Next step"><ArrowRight size={16} aria-hidden /></Button>
         <span>{position + 1} / {walkthroughSteps.length}</span>
       </div>

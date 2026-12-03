@@ -78,6 +78,11 @@ export function Deck({ id, title, slides, audience = false, routes = defaultDeck
     const track = () => {
       cancelAnimationFrame(pending)
       pending = requestAnimationFrame(() => {
+        const { scrollHeight, clientHeight, scrollTop } = document.documentElement
+        if (scrollHeight > clientHeight && scrollHeight - scrollTop - clientHeight <= 2) {
+          setVisible(slides.length - 1)
+          return
+        }
         const threshold = Math.max(window.innerHeight * 0.42, (header.current?.offsetHeight ?? 0) + 32)
         let next = 0
         for (const [position, section] of sections.entries()) {
@@ -103,11 +108,13 @@ export function Deck({ id, title, slides, audience = false, routes = defaultDeck
     }
     const initial = requestAnimationFrame(wake)
     window.addEventListener("pointermove", wake)
+    window.addEventListener("pointerdown", wake)
     window.addEventListener("keydown", wake)
     return () => {
       cancelAnimationFrame(initial)
       window.clearTimeout(timer)
       window.removeEventListener("pointermove", wake)
+      window.removeEventListener("pointerdown", wake)
       window.removeEventListener("keydown", wake)
     }
   }, [stage])
