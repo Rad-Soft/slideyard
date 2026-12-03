@@ -1,6 +1,6 @@
-# From draft to first talk
+# Write the deck in three parts
 
-A short deck about getting a presentation ready to share.
+Keep the source in the format that fits the job.
 
 1. Write the story in Markdown.
 2. Add a reusable block with MDX.

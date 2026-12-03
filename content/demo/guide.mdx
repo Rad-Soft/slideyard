@@ -1,0 +1,19 @@
+<article className="workspace-panel workspace-document">
+  <section id="deck-config">
+    <h2>Define the deck</h2>
+    <p>Register slides in <code>content/deck.ts</code>. Each slide gets a stable ID, a title, and a Markdown, MDX, or React component.</p>
+    <p>Use <code>group</code> for outline headings. The deck title, author, and optional subtitle belong to the deck configuration.</p>
+  </section>
+  <section id="slide-canvas">
+    <h2>Build on the canvas</h2>
+    <p>Every presentation slide uses a 1280 by 720 frame. The reader, stage, and presenter previews scale the same canvas. Use <code>canvas</code> for your own full-slide layout or <code>standard</code> for a padded, labeled sheet.</p>
+  </section>
+  <section id="speaker-notes">
+    <h2>Write speaker notes</h2>
+    <p>Add <code>script</code> paragraphs, <code>references</code> for backup details, and optional planned <code>minutes</code> to a slide. The presenter view keeps these beside the current and next slide previews.</p>
+  </section>
+  <section id="workspace-views">
+    <h2>Add supporting views</h2>
+    <p>The <code>views</code> field accepts Demo, Docs, and Run pages. Supply a React component and optional outline anchors for each one. Use Run to show outputs generated from your own data or code.</p>
+  </section>
+</article>

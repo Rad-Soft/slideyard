@@ -1,5 +1,14 @@
 import type { ComponentType } from "react"
 
+export type WorkspaceView = "demo" | "docs" | "run"
+
+type WorkspacePage = {
+  title: string
+  summary?: string
+  anchors?: readonly { id: string; title: string }[]
+  content: ComponentType<{ deck: WorkspaceDeck }>
+}
+
 export type SlideLayout = "standard" | "title" | "canvas"
 
 type SlideDefinition = {
@@ -8,11 +17,26 @@ type SlideDefinition = {
   content: ComponentType
   layout?: SlideLayout
   notes?: string
+  group?: string
+  source?: string
+  script?: readonly string[]
+  references?: readonly string[]
+  minutes?: number
+}
+
+export type WorkspaceDeck = {
+  id: string
+  title: string
+  slides: readonly Pick<SlideDefinition, "id" | "title" | "layout" | "group" | "minutes">[]
 }
 
 export type DeckDefinition = {
   id: string
   title: string
+  shortTitle?: string
+  subtitle?: string
+  author?: string
+  views?: Partial<Record<WorkspaceView, WorkspacePage>>
   slides: readonly SlideDefinition[]
 }
 

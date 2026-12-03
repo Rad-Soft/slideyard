@@ -25,7 +25,12 @@
     "types": [
       "node",
       "mdx"
-    ]
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
   },
   "include": [
     "next-env.d.ts",

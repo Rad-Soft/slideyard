@@ -113,7 +113,7 @@ export async function Landing() {
 
           <figure className="landing-hero-product">
             <div className="hero-screenshot">
-              <ProductScreenshot view="reader" alt="Slideyard deck with a slide outline beside the Markdown and MDX slides." eager />
+              <ProductScreenshot view="reader" alt="Slideyard workspace with the grouped slide outline and the presentation cover." eager />
             </div>
           </figure>
         </section>

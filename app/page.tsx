@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
+import { defaultDeckRoutes } from "../lib/deck-routes"
 import { Deck } from "../components/deck"
 import { Landing } from "../components/landing"
 import { deck } from "../content/deck"
-import { prepareDeck } from "../lib/prepare-deck"
+import { prepareDeck, prepareWorkspace } from "../lib/prepare-deck"
 
 export const metadata: Metadata = deck.slides.length
   ? { title: { absolute: deck.title } }
@@ -16,6 +17,6 @@ export const metadata: Metadata = deck.slides.length
     }
 
 export default function HomePage() {
-  if (deck.slides.length) return <Deck id={deck.id} title={deck.title} slides={prepareDeck(deck)} />
+  if (deck.slides.length) return <Deck workspace={prepareWorkspace(deck, defaultDeckRoutes)} id={deck.id} title={deck.title} slides={prepareDeck(deck)} />
   return <Landing />
 }

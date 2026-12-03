@@ -64,7 +64,7 @@ export function ignoreShortcut(event: KeyboardEvent) {
   if (!(target instanceof Element)) return false
   if (target.closest("[contenteditable], [data-slideyard-keys]")) return true
   if (event.key === "Escape" && target.matches('input[type="checkbox"], input[type="radio"]')) return false
-  return !!target.closest("input, select, textarea") ||
+  return !!target.closest("input, select, textarea, [role=combobox], [role=listbox], [role=option]") ||
     (event.key === " " && !!target.closest("a, button, summary, [role=button]"))
 }
 
